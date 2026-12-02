@@ -1,4 +1,6 @@
 package types
 
 type ContainerNum int
-type ContainerConfig struct {}
+type ContainerConfig struct {
+	ImageName string
+}

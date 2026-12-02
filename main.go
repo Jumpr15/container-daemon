@@ -8,8 +8,6 @@ import (
 	"flag"
 	"encoding/json"
 	"strconv"
-	// "net/netip"
-	// "net"
 	"net/http"
 )
 
@@ -57,7 +55,7 @@ func (s *HTTPServer) SetupListeners() {
 		log.Println("heartbeat!!!")
 	})
 
-	log.Fatal(http.ListenAndServe(fmt.Sprintf(":" + strconv.Itoa(s.ListenerPort)), nil)) // chane port
+	log.Fatal(http.ListenAndServe(fmt.Sprintf("localhost:" + strconv.Itoa(s.ListenerPort)), nil)) 
 
 }
 
@@ -72,11 +70,11 @@ func (s *HTTPServer) GetChan() (chan any) {
 	return s.ReqChan
 }
 
-func New(masterAddress string) (*HTTPServer) {
+func NewHTTPServer(masterAddress string, reqChan chan any) (*HTTPServer) {
 	s := HTTPServer{
 		MasterAddress: masterAddress,
-		ListenerPort: 8080,
-		ReqChan: make(chan any),
+		ListenerPort: 8070,
+		ReqChan: reqChan,
 	}
 	return &s
 }
@@ -89,23 +87,13 @@ type NetworkInterface interface {
 
 // startup HTTP Listener Services
 func main() {
-	masterAddr := *(flag.String("masterAddress", "localhost", "ip of master machine"))
-	masterPort := *(flag.Int("masterPort", 8000, "port of master machine"))
+	masterAddress := *(flag.String("masterAddress", "localhost:8000", "ip of master machine"))
 
 	flag.Parse()
 
-	log.Printf("Instance started")
-	log.Println(masterAddr, masterPort)
+	reqChan := make(chan any)
+	server := NewHTTPServer(masterAddress, reqChan)
 
-	// currently only ipv4 handling ** very brittle
-	masterAddress := fmt.Sprintf(masterAddr + ":" + strconv.Itoa(masterPort)) 
-	log.Println(masterAddress)
 
-	// create httpserver
-	server := New(masterAddress)
-	log.Println(server)
-	log.Println(server.GetChan())
-	// call httpserver.setup
-	// create http listeners
-	server.SetupListeners() // make goroutine
+	server.SetupListeners() 
 }

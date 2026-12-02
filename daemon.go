@@ -6,8 +6,6 @@ import (
 	"log"
 )
 
-type Container
-
 type CDaemon struct {
 	
 	ReqChan chan any
@@ -42,20 +40,20 @@ func (d *CDaemon) HandleRequests() {
 	}
 }
 
-func main() {
-	c := make(chan any)
-	d := New(c)
-	log.Println(c, d)
-	go d.HandleRequests()
-	c <- "Hello"
-	c <- "World"
-	c <- 12
+// func main() {
+// 	c := make(chan any)
+// 	d := New(c)
+// 	log.Println(c, d)
+// 	go d.HandleRequests()
+// 	c <- "Hello"
+// 	c <- "World"
+// 	c <- 12
 
-	cn := types.ContainerNum(2)
-	cc := types.ContainerConfig{}
+// 	cn := types.ContainerNum(2)
+// 	cc := types.ContainerConfig{}
 
-	c <- cc
-	c <- cn
-}
+// 	c <- cc
+// 	c <- cn
+// }
 
 // daemon should run seperate goroutine for looping forever and selecting via types
