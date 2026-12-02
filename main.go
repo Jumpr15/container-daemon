@@ -2,6 +2,7 @@ package main
 
 import (
 	"container-daemon/types"
+	"container-daemon/daemon"
 
 	"fmt"
 	"log"
@@ -35,19 +36,19 @@ func (s *HTTPServer) SetupListeners() {
 	})
 
 	// set container config
-	http.HandleFunc("/containerConfig", func(w http.ResponseWriter, r *http.Request) {
-		var config types.ContainerConfig 
+	http.HandleFunc("/imageName", func(w http.ResponseWriter, r *http.Request) {
+		var name types.ImageName
 
-		err := json.NewDecoder(r.Body).Decode(&config)
+		err := json.NewDecoder(r.Body).Decode(&name)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 
-		log.Println(config)
+		log.Println(name)
 
 		// pass to channel
-		s.ReqChan <- config
+		s.ReqChan <- name
 	})
 
 	// health check
@@ -55,7 +56,7 @@ func (s *HTTPServer) SetupListeners() {
 		log.Println("heartbeat!!!")
 	})
 
-	log.Fatal(http.ListenAndServe(fmt.Sprintf("localhost:" + strconv.Itoa(s.ListenerPort)), nil)) 
+	log.Fatal(http.ListenAndServe(fmt.Sprintf("localhost: %s", strconv.Itoa(s.ListenerPort)), nil)) 
 
 }
 
@@ -93,7 +94,8 @@ func main() {
 
 	reqChan := make(chan any)
 	server := NewHTTPServer(masterAddress, reqChan)
-
+	cdaemon := daemon.New(reqChan)
+	go cdaemon.HandleRequests()
 
 	server.SetupListeners() 
 }
