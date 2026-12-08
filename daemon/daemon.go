@@ -29,17 +29,30 @@ type CDaemon struct {
 	ReqChan chan any
 }
 
+// throw errs as they occur
 func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (error) {
 	log.Println("Changed Containernum")
 	if NewContainerNum == d.ContainerNum {
 			log.Println("No change to containernum")
-	} else {
-		log.Println("Changed Containernum")
-		d.ContainerNum = NewContainerNum
+			return nil
 	}
+
+	if NewContainerNum > d.ContainerNum {
+		// appropriately spin up and wait for container to come online
+		// send requests via network client to alert master of new container
+	}
+
+	if NewContainerNum < d.ContainerNum {
+		// appropriately destroy and wait for container to shut down
+		// send requests via network client to alert master of removed container
+	}
+
+	log.Println("Changed Containernum")
+	d.ContainerNum = NewContainerNum
 	return nil
 }
 
+// throw errs as they occur
 func (d *CDaemon) ImageNameHandler(NewImageName config.ImageName) (error) {
 	if NewImageName == d.ImageName {
 		log.Println("No change to imagename")
