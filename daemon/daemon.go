@@ -1,21 +1,74 @@
 package daemon
 
 import (
-	"container-daemon/types"
+	"container-daemon/config"
 
 	"log"
 )
 
-type ContainerConfig struct {
-	types.ImageName 
-	types.ContainerNum
+type Containerlet struct {
+	// empty placeholder struct
 }
 
+type ContainerConfig struct {
+	config.ImageName 
+	config.ContainerNum
+}
+
+// implements a method to expose channels from which network requests are piped through
+type NetworkInterface interface {
+	SetupAndConnectMethod() // should call master 
+	GetChan() chan string
+} 
+
 type CDaemon struct {
+
 	Containerlet
 	ContainerConfig
 
 	ReqChan chan any
+}
+
+func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (error) {
+	log.Println("Changed Containernum")
+	if NewContainerNum == d.ContainerNum {
+			log.Println("No change to containernum")
+	} else {
+		log.Println("Changed Containernum")
+		d.ContainerNum = NewContainerNum
+	}
+	return nil
+}
+
+func (d *CDaemon) ImageNameHandler(NewImageName config.ImageName) (error) {
+	if NewImageName == d.ImageName {
+		log.Println("No change to imagename")
+	} else {
+		log.Println("Changed ImageName")
+		d.ImageName = NewImageName
+	}
+	return nil
+}
+
+func (d *CDaemon) HandleRequests() {
+	for {
+		val := <- d.ReqChan
+		switch val_typed := val.(type) { // val_typed is the correctly switch typed val
+		case config.ContainerNum:
+			err := d.ContainerNumHandler(val_typed)
+			if err != nil {
+				log.Fatal(err)
+			}
+
+		case config.ImageName:
+			err := d.ImageNameHandler(val_typed)
+			if err != nil {
+				log.Fatal(err)
+			}
+		default:
+			log.Println("unknown type")
+		}
+	}
 }
 
 func New(reqChan chan any) (*CDaemon) {
@@ -24,23 +77,4 @@ func New(reqChan chan any) (*CDaemon) {
 		ContainerConfig: ContainerConfig{},
 	}
 	return &daemon
-}
-
-func (d *CDaemon) HandleRequests() {
-	for {
-		val := <- d.ReqChan
-		switch val_typed := val.(type) { // val_typed is the correctly switch typed val
-		case types.ContainerNum:
-			if val == d.ContainerNum {
-				log.Println("no change")
-			} else {
-				log.Println("changed containernum")
-				d.ContainerNum = val_typed
-			}
-		case types.ImageName:
-			log.Println("its a imagename(string)")
-		default:
-			log.Println("unknown type")
-		}
-	}
 }
