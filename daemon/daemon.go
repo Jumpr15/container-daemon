@@ -16,7 +16,7 @@ type ContainerConfig struct {
 }
 
 // implements a method to expose channels from which network requests are piped through
-type NetworkInterface interface {
+type NetworkServer interface {
 	SetupAndConnectMethod() // should call master 
 	GetChan() chan string
 } 
@@ -39,11 +39,13 @@ func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (erro
 
 	if NewContainerNum > d.ContainerNum {
 		// appropriately spin up and wait for container to come online
+		// maybe change local containers state
 		// send requests via network client to alert master of new container
 	}
 
 	if NewContainerNum < d.ContainerNum {
 		// appropriately destroy and wait for container to shut down
+		// maybe change local containers state
 		// send requests via network client to alert master of removed container
 	}
 
