@@ -4,6 +4,7 @@ import (
 	"container-daemon/config"
 
 	"log"
+	"errors"
 )
 
 type Containerlet struct {
@@ -23,7 +24,7 @@ type NetworkServer interface {
 
 type CDaemon struct {
 
-	Containerlet
+	ContainerletList map[string]Containerlet
 	ContainerConfig
 
 	ReqChan chan any
@@ -37,14 +38,31 @@ func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (erro
 			return nil
 	}
 
+	// check for valid image name (case from 0 -> x containers without imagename)
+	if d.ImageName == "" {
+		return errors.New("Missing ImageName")
+	}
+
 	if NewContainerNum > d.ContainerNum {
 		// appropriately spin up and wait for container to come online
+
+		containerDiff := NewContainerNum - d.ContainerNum
+		for range(containerDiff) {
+			log.Println("New Containerlet started")
+		}
+
 		// maybe change local containers state
 		// send requests via network client to alert master of new container
 	}
 
 	if NewContainerNum < d.ContainerNum {
 		// appropriately destroy and wait for container to shut down
+
+		containerDiff := d.ContainerNum - NewContainerNum 
+		for range(containerDiff) {
+			log.Println("Containerlet Shutdown")
+		}
+
 		// maybe change local containers state
 		// send requests via network client to alert master of removed container
 	}
