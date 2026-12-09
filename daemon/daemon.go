@@ -3,15 +3,13 @@ package daemon
 import (
 	"container-daemon/config"
 
+	"github.com/Jumpr15/clet/containerlet"
+
 	"log"
 	"errors"
 )
 
-type Containerlet struct {
-	// empty placeholder struct
-}
-
-type ContainerConfig struct {
+type ContainerState struct {
 	config.ImageName 
 	config.ContainerNum
 }
@@ -24,15 +22,14 @@ type NetworkServer interface {
 
 type CDaemon struct {
 
-	ContainerletList map[string]Containerlet
-	ContainerConfig
+	ContainerletList map[string]containerlet.Containerlet
+	ContainerState
 
 	ReqChan chan any
 }
 
 // throw errs as they occur
 func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (error) {
-	log.Println("Changed Containernum")
 	if NewContainerNum == d.ContainerNum {
 			log.Println("No change to containernum")
 			return nil
@@ -67,7 +64,6 @@ func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (erro
 		// send requests via network client to alert master of removed container
 	}
 
-	log.Println("Changed Containernum")
 	d.ContainerNum = NewContainerNum
 	return nil
 }
@@ -107,7 +103,7 @@ func (d *CDaemon) HandleRequests() {
 func New(reqChan chan any) (*CDaemon) {
 	daemon := CDaemon{
 		ReqChan: reqChan,
-		ContainerConfig: ContainerConfig{},
+		ContainerState: ContainerState{},
 	}
 	return &daemon
 }
