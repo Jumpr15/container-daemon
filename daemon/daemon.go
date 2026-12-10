@@ -11,6 +11,8 @@ import (
 
 type ContainerState struct {
 	config.ImageName 
+	EnvMap map[string]any
+
 	config.ContainerNum
 }
 
@@ -45,7 +47,7 @@ func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (erro
 
 		containerDiff := NewContainerNum - d.ContainerNum
 		for range(containerDiff) {
-			log.Println("New Containerlet started")
+			d.NewContainerlet()
 		}
 
 		// maybe change local containers state

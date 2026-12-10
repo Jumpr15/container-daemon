@@ -1,17 +1,21 @@
 package daemon
 
 import (
+	"github.com/Jumpr15/clet/config"
 	"github.com/Jumpr15/clet/containerlet"
 	"github.com/Jumpr15/clet/mobyClient"
-	"github.com/Jumpr15/clet/config"
 
 	"context"
 	"errors"
+	mathRand "math/rand"
+	textRand "crypto/rand"
+	"log"
 )
 
-func (d *CDaemon) NewContainerlet() (error) {
+// homogenous containers => all same except for port
+func (d *CDaemon) NewContainerlet() (*containerlet.Containerlet, error) {
 	// implement containerName later
-	containerName := "conatinername"
+	containerName := textRand.Text()
 
 	// implement dynamic envMap later
 	envMap := map[string]any{
@@ -19,14 +23,19 @@ func (d *CDaemon) NewContainerlet() (error) {
 	} 
 
 	// implement dynamic portConfig later
-	portConfig := config.NewPortConfig("127.0.0.1", 8090, 80, "tcp")
+	// everything but hostport and containerName is hard coded for now
+	max := 9000
+	min := 8000
+	hostPort := mathRand.Intn((max - min) + min)
+
+	portConfig := config.NewPortConfig("127.0.0.1", uint16(hostPort), 80, "tcp")
 
 	// implement custom ctx handling/options later
 	ctx := context.Background()
 
 	mobyClient, err := mobyClient.New(ctx)
 	if err != nil {
-		return errors.New("Encountered error when creating moby api client")
+		return nil, errors.New("Encountered error when creating moby api client")
 	}
 
 	errorChan := make(chan(error))
@@ -37,5 +46,7 @@ func (d *CDaemon) NewContainerlet() (error) {
 
 	clet.CreateAndListen()
 	
-	return nil
+	log.Printf("New Containerlet started: Listening on port %d | Container name: %s", hostPort, containerName)
+
+	return clet, nil
 }
