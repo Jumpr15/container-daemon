@@ -5,13 +5,14 @@ import (
 
 	"github.com/Jumpr15/clet/containerlet"
 
+	"maps"
 	"log"
 	"errors"
 )
 
 type ContainerState struct {
 	config.ImageName 
-	EnvMap map[string]any
+	config.EnvMap
 
 	config.ContainerNum
 }
@@ -81,6 +82,16 @@ func (d *CDaemon) ImageNameHandler(NewImageName config.ImageName) (error) {
 	return nil
 }
 
+func (d *CDaemon) EnvMapHandler(NewEnvMap config.EnvMap) (error) {
+	if maps.Equal(NewEnvMap, d.EnvMap) {
+		log.Println("No change to EnvMao")
+	} else {
+		log.Println("Changed EnvMao")
+		d.EnvMap = NewEnvMap
+	}
+	return nil
+}
+
 func (d *CDaemon) HandleRequests() {
 	for {
 		val := <- d.ReqChan
@@ -93,6 +104,11 @@ func (d *CDaemon) HandleRequests() {
 
 		case config.ImageName:
 			err := d.ImageNameHandler(val_typed)
+			if err != nil {
+				log.Fatal(err)
+			}
+		case config.EnvMap:
+			err := d.EnvMapHandler(val_typed)
 			if err != nil {
 				log.Fatal(err)
 			}

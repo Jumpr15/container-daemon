@@ -50,6 +50,8 @@ func (s *HTTPServer) SetupListeners() {
 		s.ReqChan <- name
 	})
 
+	// set env map
+
 	// health check
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		log.Println("heartbeat!!!")
