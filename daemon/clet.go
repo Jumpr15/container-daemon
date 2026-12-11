@@ -6,10 +6,10 @@ import (
 	"github.com/Jumpr15/clet/mobyClient"
 
 	"context"
-	"errors"
 	mathRand "math/rand"
 	textRand "crypto/rand"
 	"log"
+	"fmt"
 )
 
 // homogenous containers => all same except for port
@@ -20,7 +20,8 @@ func (d *CDaemon) NewContainerlet() (*containerlet.Containerlet, error) {
 	// implement dynamic portConfig later
 	// everything but hostport and containerName is hard coded for now
 	max := 9000
-	min := 8000
+	min := 5000
+	// later implement checking if port is in use
 	hostPort := mathRand.Intn((max - min)) + min
 
 	portConfig := config.NewPortConfig("127.0.0.1", uint16(hostPort), 80, "tcp")
@@ -30,7 +31,7 @@ func (d *CDaemon) NewContainerlet() (*containerlet.Containerlet, error) {
 
 	mobyClient, err := mobyClient.New(ctx)
 	if err != nil {
-		return nil, errors.New("Encountered error when creating moby api client")
+		return nil, fmt.Errorf("Encountered error when creating moby api client: %s", err)
 	}
 
 	errorChan := make(chan(error))
@@ -39,7 +40,10 @@ func (d *CDaemon) NewContainerlet() (*containerlet.Containerlet, error) {
 	clet := containerlet.New(containerConfig, mobyClient, errorChan)
  	// need to pull image before creating
 
-	clet.CreateAndListen()
+	err = clet.CreateAndListen()
+	if err != nil {
+		return nil, err
+	}
 	
 	log.Printf("New Containerlet started: Listening on port %d | Container name: %s", hostPort, containerName)
 

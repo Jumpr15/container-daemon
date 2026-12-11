@@ -8,6 +8,7 @@ import (
 	"maps"
 	"log"
 	"errors"
+	"fmt"
 )
 
 type ContainerState struct {
@@ -25,7 +26,7 @@ type NetworkServer interface {
 
 type CDaemon struct {
 
-	ContainerletList map[string]containerlet.Containerlet
+	ContainerletList []*containerlet.Containerlet
 	ContainerState
 
 	ReqChan chan any
@@ -52,7 +53,12 @@ func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (erro
 
 		containerDiff := NewContainerNum - d.ContainerNum
 		for range(containerDiff) {
-			d.NewContainerlet()
+			clet, err := d.NewContainerlet()
+			if err != nil {
+				return err
+			}
+			d.ContainerletList = append(d.ContainerletList, clet)
+			log.Println(d.ContainerletList)
 		}
 
 		// maybe change local containers state
@@ -64,6 +70,14 @@ func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (erro
 
 		containerDiff := d.ContainerNum - NewContainerNum 
 		for range(containerDiff) {
+			lastClet := d.ContainerletList[len(d.ContainerletList) - 1]
+			// how to deal with unsuccessful shutdowns??? => may leave hanging containers
+			err := lastClet.StopAndRemove()
+			if err != nil {
+				return fmt.Errorf("Error Stopping and Deleting Containerlet: %s", err)
+			}
+			d.ContainerletList = d.ContainerletList[:len(d.ContainerletList)-1]
+
 			log.Println("Containerlet Shutdown")
 		}
 
