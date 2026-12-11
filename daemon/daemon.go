@@ -43,6 +43,10 @@ func (d *CDaemon) ContainerNumHandler(NewContainerNum config.ContainerNum) (erro
 		return errors.New("Missing ImageName")
 	}
 
+	if d.EnvMap == nil {
+		return errors.New("Missing EnvMap")
+	}
+
 	if NewContainerNum > d.ContainerNum {
 		// appropriately spin up and wait for container to come online
 
@@ -84,9 +88,9 @@ func (d *CDaemon) ImageNameHandler(NewImageName config.ImageName) (error) {
 
 func (d *CDaemon) EnvMapHandler(NewEnvMap config.EnvMap) (error) {
 	if maps.Equal(NewEnvMap, d.EnvMap) {
-		log.Println("No change to EnvMao")
+		log.Println("No change to EnvMap")
 	} else {
-		log.Println("Changed EnvMao")
+		log.Println("Changed EnvMap")
 		d.EnvMap = NewEnvMap
 	}
 	return nil

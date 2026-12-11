@@ -50,6 +50,21 @@ func (s *HTTPServer) SetupListeners() {
 		s.ReqChan <- name
 	})
 
+	http.HandleFunc("/envMap", func(w http.ResponseWriter, r *http.Request) {
+		var envMap config.EnvMap
+
+		err := json.NewDecoder(r.Body).Decode(&envMap)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+	log.Println(envMap)
+
+	// pass to channel
+	s.ReqChan <- envMap
+	})
+
 	// set env map
 
 	// health check
@@ -65,7 +80,6 @@ func (s *HTTPServer) SetupAndConnectMethod() {
 	// http call with s.masterAddr
 	// create channel to pipe requests into
 	// sets up all http handlers
-	return 
 }
 
 func (s *HTTPServer) GetChan() (chan any) {

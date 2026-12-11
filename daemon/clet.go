@@ -17,16 +17,11 @@ func (d *CDaemon) NewContainerlet() (*containerlet.Containerlet, error) {
 	// implement containerName later
 	containerName := textRand.Text()
 
-	// implement dynamic envMap later
-	envMap := map[string]any{
-		"PORT": 80,
-	} 
-
 	// implement dynamic portConfig later
 	// everything but hostport and containerName is hard coded for now
 	max := 9000
 	min := 8000
-	hostPort := mathRand.Intn((max - min) + min)
+	hostPort := mathRand.Intn((max - min)) + min
 
 	portConfig := config.NewPortConfig("127.0.0.1", uint16(hostPort), 80, "tcp")
 
@@ -39,7 +34,7 @@ func (d *CDaemon) NewContainerlet() (*containerlet.Containerlet, error) {
 	}
 
 	errorChan := make(chan(error))
-	containerConfig := config.NewContainerConfig(string(d.ImageName), containerName, envMap, portConfig)
+	containerConfig := config.NewContainerConfig(string(d.ImageName), containerName, d.EnvMap, portConfig)
 
 	clet := containerlet.New(containerConfig, mobyClient, errorChan)
  	// need to pull image before creating
